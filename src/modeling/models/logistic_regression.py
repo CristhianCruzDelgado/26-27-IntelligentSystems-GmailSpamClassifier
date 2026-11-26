@@ -7,7 +7,7 @@ con su rejilla de hiperparámetros: C y class_weight.
 
 from sklearn.linear_model import LogisticRegression as SklearnLogisticRegression
 
-from common import SEED, SpamModel
+from ..common import SEED, SpamModel
 
 
 class LogisticRegression(SpamModel):

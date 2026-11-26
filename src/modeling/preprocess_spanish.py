@@ -7,11 +7,10 @@ Soporte, Otros y Spam, y balancea al tamaño de la clase minoritaria (semilla fi
 Salida: dataset/spanish_multiclass_balanced.csv (columnas mensaje, tipo).
 """
 
-from pathlib import Path
-
 import pandas as pd
 
-DATASET_DIR = Path(__file__).resolve().parent.parent / "dataset"
+from src.shared.paths import DATASET_DIR
+
 INPUT_PATH = DATASET_DIR / "spanish_multiclass.csv"
 OUTPUT_PATH = DATASET_DIR / "spanish_multiclass_balanced.csv"
 CLASSES = ["Finanzas", "Trabajo", "Soporte", "Otros", "Spam"]

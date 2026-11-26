@@ -11,15 +11,14 @@ run.py ajusta solo con el conjunto de entrenamiento; no se guarda por separado.
 
 import re
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.model_selection import train_test_split
 
-ROOT = Path(__file__).resolve().parent.parent
-DATASET_DIR = ROOT / "dataset"
+from src.shared.paths import DATASET_DIR
+
 SEED = 42
 
 # lang -> (file, text column, label column)

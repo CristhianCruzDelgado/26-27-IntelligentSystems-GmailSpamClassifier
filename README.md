@@ -1,113 +1,122 @@
 # Gmail Spam Classifier
 
-Binary spam detector for emails in English, Spanish or both. Several classic text classifiers are
-compared on TF-IDF features and the best one per scenario is kept, aiming for:
+Spam detector and email categorizer for Gmail in English and Spanish. What it does and why: [PRODUCT.md](PRODUCT.md).
+How well it works: [results/RESULTS.md](results/RESULTS.md). This file only explains how to run it.
 
-- accuracy ≥ 0.85 on the test set,
-- spam precision ≥ 0.80 on the test set (of the emails flagged as spam, how many really are),
-- a batch of 100 emails classified in under 60 s,
-- a single email (model loading + cleaning + vectorization + prediction) classified in under 2 s.
+## Installation
 
-All four goals are met in the three scenarios (see [Results](#results)).
+Requires Python 3.12. Every command below is run from the repository root.
+
+```bash
+git clone https://github.com/CristhianCruzDelgado/26-27-IntelligentSystems-GmailSpamClassifier.git
+cd 26-27-IntelligentSystems-GmailSpamClassifier
+sudo apt update && sudo apt install python3 python3-pip python3-venv
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
 
 ## Structure
 
 ```
-dataset/                     source and balanced corpora
-  splits/<scenario>/         train.csv, val.csv, test.csv per scenario
 src/
-  preprocess_enron.py        English corpus: clean, relabel ham into topics, balance
-  preprocess_spanish.py      Spanish corpus: deduplicate, balance
-  vectorize_tfidf.py         70/15/15 stratified splits + TF-IDF settings per scenario
-  common.py                  data loading, metrics, cross-validation, SpamModel interface
-  models/                    one module per model + MODELS registry (__init__.py)
-  run.py                     cross-validation, model selection, test evaluation, timing
+  shared/            used by several modules
+    paths.py           project folders, per-account file names, --account validation
+    text_cleaning.py   text cleaning applied in training and in classification
+  modeling/          corpora → trained models
+    preprocess_enron.py, preprocess_spanish.py, vectorize_tfidf.py
+    run.py             stage 1: spam vs ham
+    categories.py      stage 2: category of ham emails (Finanzas, Trabajo, Soporte, Otros)
+    common.py          data loading, metrics, cross-validation, SpamModel interface
+    models/            one module per algorithm + MODELS registry
+  gmail/             Gmail connector: OAuth and download (README.md, GOOGLE_CLOUD.md)
+  classification/    downloaded emails → Spam or category; manual labels; retraining; account deletion
+dataset/             corpora and splits/<scenario>/{train,val,test}.csv
 results/
-  metrics/<model>/<scenario>.csv   one file per model and scenario, identical columns
-  models/<scenario>_<model>.joblib selected model per scenario
-  summary.md                       cross-validation and test tables
+  metrics/<model>/<scenario>.csv            stage 1: cross-validation and test metrics
+  metrics_category/<model>/<scenario>.csv   stage 2: cross-validation and test metrics
+  models/<scenario>_<model>.joblib          stage 1: selected model per scenario
+  models/<scenario>_<model>_category.joblib stage 2: selected model per scenario
+  RESULTS.md                         results explained
+secrets/             git-ignored: credentials.json and token_<account>.json
+data/gmail/          git-ignored: <account>.jsonl (emails) and labels_<account>.csv
+results/gmail/       git-ignored: <account>.jsonl (classification results)
+results/models/*_gmail.*   git-ignored: retrained models + record
 ```
 
-Scenarios: `english` (Enron, 5 classes, `Personal` excluded), `spanish` (290 short messages) and
-`both` (the two corpora merged). Labels are multiclass; `Spam` is the positive class and every
-other label is ham. `dataset/spanish_spam.csv` is an earlier binary version of the Spanish corpus
-and is not used.
+## 1. Modeling (optional: the trained models are already in `results/`)
 
-## Pipeline
-
-1. `preprocess_enron.py`: `enron_spam_data.csv` → strips headers, numbers and symbols, removes
-   duplicates, assigns ham to Finanzas/Trabajo/Soporte/Personal/Otros by keyword counts and keeps
-   249 emails per class → `enron_multiclass_balanced.csv`.
-2. `preprocess_spanish.py`: `spanish_multiclass.csv` → removes duplicates and balances to 58 messages
-   per class → `spanish_multiclass_balanced.csv`.
-3. `vectorize_tfidf.py`: per scenario, stratified 70/15/15 split (label + language). It also defines
-   each scenario's TF-IDF settings: words (1-2-grams) for `english`, character 3-5-grams for
-   `spanish`, stemmed words for `both`. The vectorizer is fitted on train only inside `run.py` and
-   stored within the final model, not as a separate file.
-4. `run.py`, per scenario:
-   - 5-fold stratified cross-validation on train+validation; the vectorizer is refitted inside each
-     fold and every model uses the same folds;
-   - each model picks its hyperparameters and decision threshold, and the best model overall is
-     chosen, by mean F1 among configurations with mean spam precision ≥ 0.85 (0.80 plus margin);
-   - the chosen model is trained on train only, evaluated once on test and timed on 100 raw emails.
-
-The test set is never used for any choice. All randomness uses seed 42.
-
-## Usage
-
-Requires Python 3.12.
+About 12 minutes. Each step only needs the outputs of the previous ones.
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/CristhianCruzDelgado/26-27-IntelligentSystems-GmailSpamClassifier.git
-cd 26-27-IntelligentSystems-GmailSpamClassifier
-
-# 2. Install Python and pip
-sudo apt update
-sudo apt install python3 python3-pip
-
-# 3. Check the version
-python3 --version
-
-# 4. (Recommended) Create and activate a virtual environment
-sudo apt install python3-venv
-python3 -m venv venv
-source venv/bin/activate
-
-# 5. Install dependencies
-pip install -r requirements.txt
-
-# 6. Training (steps 1-4 of the pipeline, about 5 minutes)
-python src/preprocess_enron.py
-python src/preprocess_spanish.py
-python src/vectorize_tfidf.py
-python src/run.py
+python -m src.modeling.preprocess_enron     # → dataset/enron_multiclass_balanced.csv
+python -m src.modeling.preprocess_spanish   # → dataset/spanish_multiclass_balanced.csv
+python -m src.modeling.vectorize_tfidf      # → dataset/splits/<scenario>/
+python -m src.modeling.run                  # → results/metrics/, results/models/
+python -m src.modeling.categories           # → results/metrics_category/, results/models/*_category.joblib
 ```
 
-Each step only needs the outputs of the previous ones, so a later step can be rerun on its own.
+**Adding an algorithm**: create `src/modeling/models/<name>.py` with a subclass of `SpamModel` that
+sets `name`, `grid` (hyperparameter values to search) and `build(**params)` (returns a scikit-learn
+estimator), then add it to `MODELS` in `src/modeling/models/__init__.py`. `run.py` and
+`categories.py` pick it up.
 
-**Adding a model**: create `src/models/<name>.py` with a subclass of `common.SpamModel` that sets
-`name`, `grid` (hyperparameter values to search) and `build(**params)` (returns a scikit-learn
-estimator), then add it to `MODELS` in `src/models/__init__.py`. `run.py` picks it up.
+## 2. Gmail: download unread emails
 
-## Results
+Needs a one-time Google Cloud setup: see [src/gmail/README.md](src/gmail/README.md).
 
-Each CSV in `results/metrics/<model>/` has a `cv` row (mean and standard deviation over the 5 folds) and, for
-the selected model, a `test` row (test metrics, confusion matrix and timings). Reading the columns:
-accuracy is the share of correct predictions; precision is the share of flagged emails that are spam;
-recall is the share of spam that is caught; F1 balances precision and recall.
+```bash
+python -m src.gmail.fetch_unread --account <name>   # → data/gmail/<name>.jsonl
+```
 
-Selected model on the test set (logistic regression in all scenarios):
+## 3. Classify
 
-| Scenario | Accuracy | Spam precision | Recall | F1 | 100 emails | Single email |
-|---|---|---|---|---|---|---|
-| english | 0.973 | 0.923 | 0.947 | 0.935 | < 0.2 s | < 0.1 s |
-| spanish | 0.886 | 0.833 | 0.556 | 0.667 | < 0.1 s | < 0.1 s |
-| both | 0.948 | 0.944 | 0.739 | 0.829 | < 0.2 s | < 0.1 s |
+```bash
+python -m src.classification.classify                                 # every account in data/gmail/
+python -m src.classification.classify --account <name>                # one account
+python -m src.classification.classify --account <name> --id <message-id>   # one email (printed)
+```
 
-- Logistic regression and Naive Bayes are close in cross-validation; linear SVM and random forest
-  come next. Full tables are in `results/summary.md`.
-- `spanish` meets the goals, but its test set has only 9 spam messages and recall is low: the Spanish
-  corpus is too small for reliable estimates.
-- Timings exclude starting a new Python interpreter, which costs about 2-3 s (mostly importing
-  scikit-learn), so per-email use requires keeping the model loaded.
+Results go to `results/gmail/<name>.jsonl`, one line per email: `id`, `label` (`spam` or `ham`),
+`spam_probability` (the spam model's estimated probability that the email is spam; it is labelled
+spam from 0.4, the threshold chosen in cross-validation), `category` (`Spam`, or for ham emails
+`Finanzas`, `Trabajo`, `Soporte` or `Otros`) and `model` (`original` or `retrained`). No subject or
+body is copied. Only emails without a result are classified, so the command can be repeated after
+every download. Add `--retrained` to use the models retrained with Gmail emails; to reclassify an
+account from scratch, delete its results file first. Nothing is changed in Gmail.
+
+## 4. Label and retrain (optional)
+
+```bash
+python -m src.classification.label --account <name>   # manual review → data/gmail/labels_<name>.csv
+python -m src.classification.retrain                  # → results/models/*_gmail.joblib + both_retrain_gmail.json
+```
+
+`label` shows each unlabelled email in the terminal and asks its class: `s` (Spam), `f` (Finanzas),
+`t` (Trabajo), `p` (Soporte), `o` (Otros), `k` (skip) or `q` (quit); it resumes where it stopped. The
+labels file can also be written by hand (columns `id,label`, label being one of those five classes).
+`retrain` retrains both stages with every account's labels; it prints and saves (`.json`) which
+accounts and how many emails were used and the metrics of the original and retrained models.
+
+## Adding a new account
+
+Read [GOOGLE_CLOUD.md](src/gmail/GOOGLE_CLOUD.md) if Google Cloud is new to you, then follow
+[Adding another person's account](src/gmail/README.md#adding-another-persons-account) (consent, test
+user, sign-in). The full sequence:
+
+```bash
+python -m src.gmail.fetch_unread --account ana      # sign in as ana, download
+python -m src.classification.classify --account ana
+python -m src.classification.label --account ana    # optional
+python -m src.classification.retrain                # optional
+```
+
+## Deleting an account
+
+```bash
+python -m src.classification.delete_account --account <name>
+```
+
+Deletes the account's token, emails, labels and results, and the retrained models if they used that
+account (retrain again afterwards). It lists the files and asks to type the name to confirm. The
+owner revokes Google's access at <https://myaccount.google.com/connections>.

@@ -2,13 +2,12 @@
 Utilidades comunes: carga de datos, métricas, validación cruzada y la interfaz de modelo.
 
 Entrada: dataset/splits/<escenario>/*.csv y la configuración TF-IDF de vectorize_tfidf.py.
-Salida: no escribe ficheros; ofrece a run.py la clase SpamModel
+Salida: no escribe ficheros; ofrece a run.py y a src/classification la clase SpamModel
 (entrenar, predecir, guardar, cargar) y las funciones de evaluación.
 La tarea es binaria: la clase Spam es la positiva (1) y el resto es ham (0).
 """
 
 from itertools import product
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -17,10 +16,11 @@ from sklearn.base import clone
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 from sklearn.model_selection import StratifiedKFold
 
-from preprocess_enron import clean_text
-from vectorize_tfidf import build_scenario_vectorizer
+from src.shared.paths import DATASET_DIR
+from src.shared.text_cleaning import clean_text
 
-ROOT = Path(__file__).resolve().parent.parent
+from .vectorize_tfidf import build_scenario_vectorizer
+
 SEED = 42
 SCENARIOS = ("english", "spanish", "both")
 METRICS = ("accuracy", "precision", "recall", "f1")
@@ -30,7 +30,7 @@ MIN_CV_PRECISION = 0.85   # spam precision target (0.80) plus a 0.05 safety marg
 
 
 def load_split(scenario: str, split: str) -> pd.DataFrame:
-    df = pd.read_csv(ROOT / "dataset" / "splits" / scenario / f"{split}.csv", keep_default_na=False)
+    df = pd.read_csv(DATASET_DIR / "splits" / scenario / f"{split}.csv", keep_default_na=False)
     df["y"] = (df["label"] == "Spam").astype(int)
     return df
 
@@ -88,12 +88,12 @@ class SpamModel:
     def predict(self, texts) -> np.ndarray:
         return decide(self.score(texts), self.threshold)
 
-    def save(self, path: Path) -> None:
+    def save(self, path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(self, path, compress=3)
 
     @staticmethod
-    def load(path: Path) -> "SpamModel":
+    def load(path) -> "SpamModel":
         return joblib.load(path)
 
 

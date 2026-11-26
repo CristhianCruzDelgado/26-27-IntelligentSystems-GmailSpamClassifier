@@ -7,7 +7,7 @@ rejilla de hiperparámetros: C y class_weight. No da probabilidades: decide por 
 
 from sklearn.svm import LinearSVC
 
-from common import SEED, SpamModel
+from ..common import SEED, SpamModel
 
 
 class LinearSVM(SpamModel):

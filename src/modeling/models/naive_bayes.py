@@ -7,7 +7,7 @@ rejilla de hiperparámetros: variante (multinomial, complement, bernoulli) y alp
 
 from sklearn.naive_bayes import BernoulliNB, ComplementNB, MultinomialNB
 
-from common import SpamModel
+from ..common import SpamModel
 
 VARIANTS = {"multinomial": MultinomialNB, "complement": ComplementNB,
             "bernoulli": lambda **p: BernoulliNB(binarize=0.0, **p)}

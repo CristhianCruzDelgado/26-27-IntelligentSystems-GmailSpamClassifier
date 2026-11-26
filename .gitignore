@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Gmail connector: OAuth client/token and downloaded emails (never commit)
+secrets/
+data/
+# Per-account classification results and the model retrained with real emails
+results/gmail/
+results/models/*_gmail.*

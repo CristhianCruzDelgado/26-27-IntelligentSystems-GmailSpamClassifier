@@ -9,22 +9,16 @@ Salida: dataset/enron_multiclass_balanced.csv (columnas text, label).
 """
 
 import re
-from pathlib import Path
-
 import pandas as pd
 
-DATASET_DIR = Path(__file__).resolve().parent.parent / "dataset"
+from src.shared.paths import DATASET_DIR
+from src.shared.text_cleaning import clean_text
+
 INPUT_PATH = DATASET_DIR / "enron_spam_data.csv"
 OUTPUT_PATH = DATASET_DIR / "enron_multiclass_balanced.csv"
 N_PER_CLASS = 250   # capped by the smallest class
 MIN_MATCHES = 3     # keyword hits needed to assign a ham category
 SEED = 42
-
-_FWD_BLOCK = re.compile(r"[-_\s]{3,}(?:original message|forwarded by)[-_\s]{3,}", re.IGNORECASE)
-_HEADERS = re.compile(r"\b(?:subject|from|to|sent|cc|bcc)\s*:\s*[^.!\n]{0,80}", re.IGNORECASE)
-_NUMBERS = re.compile(r"\b\d+(?:\s*[:/.-]\s*\d+)*\b")
-_NON_ALPHA = re.compile(r"[^a-záéíóúüñA-ZÁÉÍÓÚÜÑ\s]")
-_SPACES = re.compile(r"\s+")
 
 # Order matters: on equal hit counts the first category wins.
 CATEGORY_PATTERNS = {
@@ -48,15 +42,6 @@ CATEGORY_PATTERNS = {
         r"wedding|kids?|children|party|holidays?|baby|mom|dad|wife|husband|honey|"
         r"sister|brother|congratulations|christmas|thanksgiving|hello|hi|dear)\b", re.IGNORECASE),
 }
-
-
-def clean_text(text: str) -> str:
-    """Remove forward blocks, headers, numbers and symbols; lowercase. Also applied by SpamModel to raw emails."""
-    text = _FWD_BLOCK.sub(" ", text)
-    text = _HEADERS.sub(" ", text)
-    text = _NUMBERS.sub(" ", text)
-    text = _NON_ALPHA.sub(" ", text)
-    return _SPACES.sub(" ", text).strip().lower()
 
 
 def ham_category(text: str) -> str:

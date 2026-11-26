@@ -7,7 +7,7 @@ rejilla de hiperparámetros: min_samples_leaf.
 
 from sklearn.ensemble import RandomForestClassifier
 
-from common import SEED, SpamModel
+from ..common import SEED, SpamModel
 
 
 class RandomForest(SpamModel):
