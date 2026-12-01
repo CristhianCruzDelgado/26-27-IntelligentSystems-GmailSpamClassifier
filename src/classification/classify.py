@@ -15,8 +15,7 @@ import argparse
 import time
 from collections import Counter
 
-from src.modeling.categories import CategoryModel
-from src.modeling.common import SpamModel, decide
+from src.modeling.common import CategoryModel, SpamModel, decide
 from src.shared.paths import account_name, emails_path, predictions_path
 from src.shared.text_cleaning import email_text
 

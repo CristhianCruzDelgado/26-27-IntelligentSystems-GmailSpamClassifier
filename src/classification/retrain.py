@@ -24,8 +24,8 @@ import numpy as np
 import pandas as pd
 
 from src.modeling import categories
-from src.modeling.categories import CategoryModel, evaluate_categories, ham_split
-from src.modeling.common import SpamModel, evaluate, fit_vectorizer, load_split
+from src.modeling.categories import evaluate_categories, ham_split
+from src.modeling.common import CategoryModel, SpamModel, evaluate, fit_vectorizer, load_split
 from src.modeling.models import MODELS
 from src.shared.paths import emails_path
 from src.shared.text_cleaning import email_text

@@ -1,0 +1,2 @@
+scenario,model,evaluation,params,accuracy,accuracy_std,macro_precision,macro_precision_std,macro_recall,macro_recall_std,macro_f1,macro_f1_std,f1_Finanzas,f1_Trabajo,f1_Soporte,f1_Otros,confusion,batch_100_seconds,single_email_seconds
+spanish,logistic_regression,cv,"{""C"": 10.0, ""class_weight"": null}",0.695,0.069089,0.700442,0.068797,0.696111,0.069127,0.690253,0.066967,,,,,,,

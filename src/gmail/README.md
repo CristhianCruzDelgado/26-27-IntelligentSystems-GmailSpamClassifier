@@ -28,7 +28,7 @@ mailbox (nothing is marked as read, labelled, sent or deleted). New to Google Cl
 python -m src.gmail.fetch_unread --account <name>
 ```
 
-`<name>` is a local label you choose for the mailbox (letters, digits, `_` or `-`, e.g. `cristhian`).
+`<name>` is a local label you choose for the mailbox (letters, digits, `_` or `-`, e.g. `cristhian_alu`).
 It selects the token `secrets/token_<name>.json` and the output `data/gmail/<name>.jsonl`, so accounts
 never mix. Always use the same name for the same Gmail account.
 

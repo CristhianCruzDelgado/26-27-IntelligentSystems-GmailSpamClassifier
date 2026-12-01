@@ -1,3 +1,3 @@
 scenario,model,evaluation,params,accuracy,accuracy_std,macro_precision,macro_precision_std,macro_recall,macro_recall_std,macro_f1,macro_f1_std,f1_Finanzas,f1_Trabajo,f1_Soporte,f1_Otros,confusion,batch_100_seconds,single_email_seconds
 english,logistic_regression,cv,"{""C"": 10.0, ""class_weight"": null}",0.721399,0.023657,0.723767,0.022076,0.721373,0.023752,0.721328,0.023022,,,,,,,
-english,logistic_regression,test,"{""C"": 10.0, ""class_weight"": null}",0.66443,,0.661508,,0.663585,,0.66191,,0.75,0.527778,0.767123,0.60274,"[[30, 6, 2, 0], [5, 19, 3, 10], [2, 3, 28, 4], [5, 7, 3, 22]]",0.12607,0.08329
+english,logistic_regression,test,"{""C"": 10.0, ""class_weight"": null}",0.66443,,0.661508,,0.663585,,0.66191,,0.75,0.527778,0.767123,0.60274,"[[30, 6, 2, 0], [5, 19, 3, 10], [2, 3, 28, 4], [5, 7, 3, 22]]",0.113212,0.070511

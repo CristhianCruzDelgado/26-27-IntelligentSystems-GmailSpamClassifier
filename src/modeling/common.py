@@ -2,8 +2,8 @@
 Utilidades comunes: carga de datos, métricas, validación cruzada y la interfaz de modelo.
 
 Entrada: dataset/splits/<escenario>/*.csv y la configuración TF-IDF de vectorize_tfidf.py.
-Salida: no escribe ficheros; ofrece a run.py y a src/classification la clase SpamModel
-(entrenar, predecir, guardar, cargar) y las funciones de evaluación.
+Salida: no escribe ficheros; ofrece a run.py, categories.py y src/classification las clases
+SpamModel (etapa de spam) y CategoryModel (etapa de categoría) y las funciones de evaluación.
 La tarea es binaria: la clase Spam es la positiva (1) y el resto es ham (0).
 """
 
@@ -94,6 +94,23 @@ class SpamModel:
 
     @staticmethod
     def load(path) -> "SpamModel":
+        return joblib.load(path)
+
+
+class CategoryModel:
+    """Vectorizer + one-vs-rest estimator (built in categories.py); predicts the category of raw ham emails."""
+
+    def __init__(self, vectorizer, estimator, name: str, params: dict):
+        self.vectorizer, self.estimator, self.name, self.params = vectorizer, estimator, name, params
+
+    def predict(self, texts) -> np.ndarray:
+        return self.estimator.predict(self.vectorizer.transform([clean_text(str(t)) for t in texts]))
+
+    def save(self, path) -> None:
+        joblib.dump(self, path, compress=3)
+
+    @staticmethod
+    def load(path) -> "CategoryModel":
         return joblib.load(path)
 
 
