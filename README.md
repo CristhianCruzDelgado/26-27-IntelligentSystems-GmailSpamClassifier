@@ -60,13 +60,19 @@ sets `name`, `grid` (hyperparameter values to search) and `build(**params)` (ret
 estimator), then add it to `MODELS` in `src/modeling/models/__init__.py`. `run.py` and
 `categories.py` pick it up.
 
-## 2. Gmail: download unread emails
+## 2. Gmail: download emails
 
 Needs a one-time Google Cloud setup: see [src/gmail/README.md](src/gmail/README.md).
 
 ```bash
-python -m src.gmail.fetch_unread --account <name>   # → data/gmail/<name>.jsonl
+python -m src.gmail.fetch --account <name>                     # unread emails → data/gmail/<name>.jsonl
+python -m src.gmail.fetch --account <name> --all --limit 2000  # random sample of all received emails
 ```
+
+By default only unread emails are downloaded. Unread mail in a personal account is mostly
+promotional, so to label a varied set for retraining use `--all` (read and unread received emails)
+with `--limit N`, which downloads a random sample of N new emails; repeat it to add more. See
+[src/gmail/README.md](src/gmail/README.md#run).
 
 ## 3. Classify
 
@@ -87,12 +93,15 @@ account from scratch, delete its results file first. Nothing is changed in Gmail
 ## 4. Label and retrain (optional)
 
 ```bash
-python -m src.classification.label --account <name>   # manual review → data/gmail/labels_<name>.csv
+python -m src.classification.label --account <name> --limit 200   # manual review → data/gmail/labels_<name>.csv
 python -m src.classification.retrain                  # → results/models/*_gmail.joblib + both_retrain_gmail.json
 ```
 
 `label` shows each unlabelled email in the terminal and asks its class: `s` (Spam), `f` (Finanzas),
-`t` (Trabajo), `p` (Soporte), `o` (Otros), `k` (skip) or `q` (quit); it resumes where it stopped. The
+`t` (Trabajo), `p` (Soporte), `o` (Otros), `k` (skip) or `q` (quit); it resumes where it stopped.
+Emails come in a fixed pseudo-random order, so any number reviewed is a random sample of the mailbox
+rather than just the newest; `--limit N` stops after labelling N emails in that session (omit it to go
+through all of them), and running it again continues the same sample. The
 labels file can also be written by hand (columns `id,label`, label being one of those five classes).
 `retrain` retrains both stages with every account's labels; it prints and saves (`.json`) which
 accounts and how many emails were used and the metrics of the original and retrained models.
@@ -104,7 +113,7 @@ Read [GOOGLE_CLOUD.md](src/gmail/GOOGLE_CLOUD.md) if Google Cloud is new to you,
 user, sign-in). The full sequence:
 
 ```bash
-python -m src.gmail.fetch_unread --account ana      # sign in as ana, download
+python -m src.gmail.fetch --account ana             # sign in as ana, download
 python -m src.classification.classify --account ana
 python -m src.classification.label --account ana    # optional
 python -m src.classification.retrain                # optional

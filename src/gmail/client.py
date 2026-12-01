@@ -3,7 +3,7 @@ Cliente restringido de la API de Gmail: único punto del proyecto que llama a la
 
 Entrada: credenciales OAuth de una cuenta (auth.get_credentials).
 Proceso: expone solo messages.list, messages.get, messages.modify, labels.list y labels.create
-(listar no leídos, leer un mensaje, crear/aplicar etiquetas y quitar UNREAD). No hay ningún
+(listar no leídos o todos los recibidos, leer un mensaje, crear/aplicar etiquetas y quitar UNREAD). No hay ningún
 método para enviar, mover a la papelera ni borrar. Cada llamada se reintenta con espera
 exponencial ante 429, 5xx, límites de cuota y errores de red; el token se refresca solo.
 Salida: diccionarios tal y como los devuelve la API.
@@ -24,10 +24,18 @@ class GmailClient:
 
     def list_unread_ids(self) -> list[str]:
         """Ids of all unread messages (Spam and Trash excluded, as the API does by default)."""
+        return self._list_ids(labelIds=["UNREAD"])
+
+    def list_received_ids(self) -> list[str]:
+        """Ids of all received messages, read or unread: sent mail, drafts and chats are left out
+        (they are not incoming email), and so are Spam and Trash, as the API does by default."""
+        return self._list_ids(q="-in:sent -in:draft -in:chats")
+
+    def _list_ids(self, **query) -> list[str]:
         ids, token = [], None
         while True:
-            page = self._messages.list(userId="me", labelIds=["UNREAD"], maxResults=500, pageToken=token,
-                                       fields="messages/id,nextPageToken").execute(num_retries=RETRIES)
+            page = self._messages.list(userId="me", maxResults=500, pageToken=token,
+                                       fields="messages/id,nextPageToken", **query).execute(num_retries=RETRIES)
             ids += [m["id"] for m in page.get("messages", [])]
             token = page.get("nextPageToken")
             if not token:

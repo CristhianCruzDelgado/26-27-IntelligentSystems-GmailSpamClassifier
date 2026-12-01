@@ -5,7 +5,7 @@
 Spam wastes time and carries phishing and fraud, and a busy inbox mixes very different kinds of
 legitimate mail. Gmail filters most spam, but some still reaches the inbox, especially in mixed
 English and Spanish mailboxes. This project builds a classifier that runs entirely on the user's
-machine, reads unread Gmail emails with the owner's permission and assigns each one a class:
+machine, reads Gmail emails (unread by default) with the owner's permission and assigns each one a class:
 **Spam**, or, for legitimate emails, **Finanzas** (money, payments), **Trabajo** (work), **Soporte**
 (technical support) or **Otros** (anything else).
 
@@ -20,7 +20,7 @@ Gmail ──download──▶ local emails ──clean + vectorize──▶ stag
                          └──── manual labels ──── retrain ────┘ (both stages)
 ```
 
-1. **Download**: the unread emails of each connected account are saved locally with only the fields
+1. **Download**: the unread emails (or, for building a labelled set, a random sample of all received emails) of each connected account are saved locally with only the fields
    needed (sender, recipients, date, subject, plain-text body and ids).
 2. **Preprocessing**: subject and body are joined and cleaned exactly as the training corpora were
    (one shared function), then turned into word statistics (TF-IDF).
@@ -35,7 +35,7 @@ Gmail ──download──▶ local emails ──clean + vectorize──▶ stag
 | Module | What it does |
 |---|---|
 | Modeling | Prepares an English corpus (Enron) and a Spanish corpus and, for each stage, compares four algorithms (Naive Bayes, logistic regression, linear SVM, random forest) and keeps the best per scenario: English, Spanish and both. |
-| Gmail connector | Signs in with Google (OAuth 2.0) and downloads unread emails. |
+| Gmail connector | Signs in with Google (OAuth 2.0) and downloads unread emails, or a random sample of all received ones. |
 | Classification | Classifies downloaded emails, supports manual labelling and retraining, and deletes an account's data on request. |
 | Shared | Text cleaning and file locations used by more than one module. |
 

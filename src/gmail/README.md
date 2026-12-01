@@ -1,6 +1,6 @@
 # Gmail connector
 
-Downloads the unread emails of one or more Gmail accounts to local files. It never changes the
+Downloads the emails (unread, or all received) of one or more Gmail accounts to local files. It never changes the
 mailbox (nothing is marked as read, labelled, sent or deleted). New to Google Cloud? Read
 [GOOGLE_CLOUD.md](GOOGLE_CLOUD.md) first.
 
@@ -25,7 +25,7 @@ mailbox (nothing is marked as read, labelled, sent or deleted). New to Google Cl
 ## Run
 
 ```bash
-python -m src.gmail.fetch_unread --account <name>
+python -m src.gmail.fetch --account <name> [--all] [--limit N]
 ```
 
 `<name>` is a local label you choose for the mailbox (letters, digits, `_` or `-`, e.g. `cristhian_alu`).
@@ -35,8 +35,15 @@ never mix. Always use the same name for the same Gmail account.
 The first run with a name opens the browser to sign in and grant access. Google warns that it
 "hasn't verified this app": this is expected in Testing mode, so click **Continue**. The token is
 stored with file mode 600 and refreshed automatically afterwards. Running the command again only
-downloads unread emails that are not stored yet, so an interrupted run can simply be repeated (it may
+downloads emails that are not stored yet, so an interrupted run can simply be repeated (it may
 pause up to a minute when the Gmail quota is reached).
+
+- Without options it downloads every unread email.
+- `--all` downloads every received email, read or unread (sent mail, drafts and chats are left out).
+  Useful for retraining: the unread emails of a personal account are mostly promotional.
+- `--limit N` downloads at most N new emails, chosen as a random sample of the listed ones (a fixed
+  pseudo-random order, not the newest). Running it again adds the next N of the same sample, e.g.
+  `--all --limit 2000` twice gives 4000 emails.
 
 ## Adding another person's account
 
@@ -47,7 +54,7 @@ They sit at this machine; their password is never shared.
 2. *Owner*: add their Gmail address under *OAuth consent screen → Public → Test users*.
 3. *Person*: in the machine's browser, sign out of other Google accounts or open a private window,
    so the right account is used.
-4. *Owner*: run `python -m src.gmail.fetch_unread --account <their-name>`.
+4. *Owner*: run `python -m src.gmail.fetch --account <their-name>`.
 5. *Person*: in the browser window that opens, sign in with **their** account, click **Continue** on
    the "unverified app" warning and **Allow**. When the browser says the flow is complete, return to
    the terminal; the download starts.
@@ -69,7 +76,8 @@ They sit at this machine; their password is never shared.
 | `labels` | Gmail label ids, e.g. `["UNREAD", "INBOX"]` |
 | `body` | plain-text body: `text/plain` parts, or `text/html` converted to text; attachments ignored |
 
-Only unread emails outside Gmail's Spam and Trash folders are listed (the API default). Nothing
+Only received emails outside Gmail's Spam and Trash folders are listed (the API default): unread
+ones, or all of them with `--all`. Nothing
 else from the email is kept, and email content is only exchanged with the Gmail API: everything
 runs locally.
 
