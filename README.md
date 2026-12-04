@@ -30,6 +30,17 @@ src/
     models/            one module per algorithm + MODELS registry
   gmail/             Gmail connector: OAuth and download (README.md, GOOGLE_CLOUD.md)
   classification/    downloaded emails → Spam or category; manual labels; retraining; account deletion
+  ui/
+    __init__.py      Void file.
+    app.py           Entry point, sidebar, and tabbed navigation.
+    state.py         Caching of models and read/write operations.       
+    view/
+      __init_.py      Void file.
+      dashboard.py    Tab 1: Dashboard, ranking and local metrics.
+      review.py       Tab 2: Manual review and relabeling in just a few clicks.
+      retrain.py      Tab 3: On-demand retraining and comparison.
+      accounts.py     Tab 4: OAuth 2.0 download and data deletion by account
+
 dataset/             corpora and splits/<scenario>/{train,val,test}.csv
 results/
   metrics/<model>/<scenario>.csv            stage 1: cross-validation and test metrics
