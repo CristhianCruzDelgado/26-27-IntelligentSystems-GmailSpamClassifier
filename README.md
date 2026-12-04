@@ -30,16 +30,16 @@ src/
     models/            one module per algorithm + MODELS registry
   gmail/             Gmail connector: OAuth and download (README.md, GOOGLE_CLOUD.md)
   classification/    downloaded emails → Spam or category; manual labels; retraining; account deletion
-  ui/
-    __init__.py      Void file.
-    app.py           Entry point, sidebar, and tabbed navigation.
-    state.py         Caching of models and read/write operations.       
-    view/
-      __init_.py      Void file.
-      dashboard.py    Tab 1: Dashboard, ranking and local metrics.
-      review.py       Tab 2: Manual review and relabeling in just a few clicks.
-      retrain.py      Tab 3: On-demand retraining and comparison.
-      accounts.py     Tab 4: OAuth 2.0 download and data deletion by account
+  ui/                Streamlit web dashboard
+    __init__.py        package marker
+    app.py             entry point, sidebar configuration, and tabbed navigation
+    state.py           cached model loaders and local I/O helpers
+    views/
+      __init__.py      package marker
+      dashboard.py     tab 1: KPIs, category distribution, classification triggers, and history
+      review.py        tab 2: manual review and one-click relabelling
+      retrain.py       tab 3: on-demand retraining and original vs. retrained metrics
+      accounts.py      tab 4: OAuth 2.0 download and local account deletion
 
 dataset/             corpora and splits/<scenario>/{train,val,test}.csv
 results/
@@ -116,6 +116,18 @@ through all of them), and running it again continues the same sample. The
 labels file can also be written by hand (columns `id,label`, label being one of those five classes).
 `retrain` retrains both stages with every account's labels; it prints and saves (`.json`) which
 accounts and how many emails were used and the metrics of the original and retrained models.
+
+## 5. Web dashboard (Streamlit)
+
+All the steps above (downloading emails, classifying, reviewing uncertain predictions, retraining,
+and deleting account data) can also be run from the local web interface:
+
+```bash
+streamlit run src/ui/app.py
+
+```
+
+The app opens in your browser (`http://localhost:8501`) and reads/writes the exact same local files under `data/gmail/` and `results/`.
 
 ## Adding a new account
 
