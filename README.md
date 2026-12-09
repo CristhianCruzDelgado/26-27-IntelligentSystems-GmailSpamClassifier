@@ -62,11 +62,23 @@ data/gmail/          git-ignored: <account>.jsonl (emails) and labels_<account>.
 python -m streamlit run src/panel/app.py
 ```
 
-A web page for the everyday use, without the terminal: connect an account, check new email, see the
-class distribution, the accuracy on the emails the user has checked and the history of every
-classification, correct an email's class, apply the classes as Gmail labels, label emails, retrain and
-delete an account. It calls the same functions as the commands below and always classifies with the
-retrained models when they exist. What each part does, for the end user:
+A web page for the everyday use, without the terminal. It calls the same functions as the commands
+below:
+
+- **Main page**: check new email (download + classify), apply the classes as Gmail labels, sort every
+  email again; cards with emails sorted (and not sorted yet), pending review, checked by the user,
+  accuracy on those and labelled in Gmail; a chart of the emails per class.
+- **All email**: the history of every classification, filtered by class, by status (pending review,
+  checked by the user, or where the model was wrong) and by sender or subject; optionally the model's
+  own guess, spam probability and model. Clicking an email shows it and moves it to another class.
+- **Needs review**: the emails below the review threshold, least sure first, with the model's guess.
+- **Teach**: unlabelled emails in the labelling order of step 4.2, without the model's guess.
+- **Model**: labels of every account, retraining, its date and accounts, the original vs. retrained
+  figures of `results/data/metrics/test.csv` and both `RESULTS.md` reports.
+- **Sidebar**: account, settings (retrained or original models, the review threshold, and downloading
+  read emails too with a limit, like `fetch --all --limit`), and account deletion.
+
+By default it uses the retrained models when they exist and the review threshold of 0.5. What each part does, for the end user:
 [src/panel/GUIDE.md](src/panel/GUIDE.md).
 
 ## 1. Modeling (optional: the trained models are already in `results/dataset/`)
@@ -131,9 +143,9 @@ repeated after every download. Nothing is changed in Gmail: that is step 3.1.
 - `--show` prints, for every email of the account, its class, confidence and status (`reviewed` if the
   user chose its class) next to its sender and subject, to check by eye whether it is right. It only prints to the terminal; the results
   file still stores no subject or sender. The command always prints how many emails went to each class.
-- An email already classified is not classified again, even with other models: to reclassify an
-  account (for example after retraining or after a first run without `--retrained`), delete
-  `results/data/predictions/<name>.jsonl` first.
+- An email already classified is not classified again, even with other models. To classify every
+  email of an account again (for example after retraining or after a first run without `--retrained`),
+  add `--reclassify`: it discards the account's previous results first; manual labels are kept.
 
 ### 3.1 Apply the classes in Gmail (optional)
 

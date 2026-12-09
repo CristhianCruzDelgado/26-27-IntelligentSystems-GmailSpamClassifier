@@ -5,13 +5,14 @@ Entrada: data/gmail/<cuenta>.jsonl (correos del conector) y data/gmail/labels_<c
 (etiquetas revisadas a mano, columnas id,label con label Spam, Finanzas, Trabajo, Soporte u Otros).
 Salida: listas de cuentas, correos, etiquetas y resultados (results/data/predictions/<cuenta>.jsonl),
 los correos clasificados con su clase final y su estado de revisión (reviewed si tienen etiqueta manual),
-el umbral de revisión por defecto,
+el umbral de revisión por defecto, la fecha y las cuentas del último reentrenamiento,
 y las rutas de los modelos bilingües de las dos etapas (spam y categoría): los originales de
 results/dataset/models/ o los reentrenados de results/data/models/.
 """
 
 import csv
 import json
+from datetime import datetime
 from pathlib import Path
 
 from src.modeling.categories import CATEGORIES
@@ -39,6 +40,14 @@ def model_paths(retrained: bool = False) -> tuple[Path, Path]:
 
 def has_retrained_models() -> bool:
     return RETRAINED_SPAM_MODEL.exists() and RETRAINED_CATEGORY_MODEL.exists()
+
+
+def retrain_info() -> dict | None:
+    """Date of the retrained models and the accounts whose labels they used, if they exist."""
+    if not (has_retrained_models() and RETRAIN_RECORD.exists()):
+        return None
+    return {"date": datetime.fromtimestamp(RETRAIN_RECORD.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
+            "accounts": json.loads(RETRAIN_RECORD.read_text(encoding="utf-8"))["accounts"]}
 
 
 def accounts() -> list[str]:

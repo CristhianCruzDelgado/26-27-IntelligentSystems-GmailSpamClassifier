@@ -44,7 +44,9 @@ conventions.
 - Every prediction has a confidence: the probability of its class (P(spam), or P(ham) × P(category)).
   Emails below the review threshold (0.5 by default, `--review-threshold`) are not labelled
   automatically and stay pending review.
-- A result is never recomputed when the model changes: only emails without a result are classified.
+- A result is never recomputed automatically when the model changes: only emails without a result are
+  classified, unless the user asks to classify everything again (`classify --reclassify`, or "Sort
+  everything again" in the panel); manual labels are always kept.
 - Every classification is logged with date, class, confidence and review state.
 
 ### Models and evaluation
@@ -78,8 +80,12 @@ conventions.
   emails, retrain and delete an account.
 - It only calls functions of the existing modules; any missing logic goes into the relevant module.
 - `src/panel/GUIDE.md` is the end-user guide: only what the panel does, in plain words.
-- It also shows the accuracy rate (on the emails the user has reviewed), the classification history,
-  and lets the user relabel an already classified email in a few clicks.
+- It also shows the accuracy rate (on the emails the user has reviewed), the classification history
+  (filterable by class, status, discrepancies with the user and text), and lets the user relabel an
+  already classified email in a few clicks.
+- Settings in the sidebar: original or retrained models, review threshold, and downloading read emails
+  too with a limit. A Model tab shows the labels of all accounts, retrains, and compares the original and
+  retrained models on the test sets.
 
 ### Security, privacy and data
 - Credentials, tokens, downloaded emails, labels and per-account results are never committed

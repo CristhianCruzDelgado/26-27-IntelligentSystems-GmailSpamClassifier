@@ -34,9 +34,10 @@ Proceso:
 Salida: results/data/metrics/{labels,spam_cv,category_cv,test}.csv (solo cifras agregadas, sin
 textos ni identificadores de correo), results/data/models/{spam,category}.joblib (los modelos
 elegidos) y retrain.json (las cuentas usadas, para que borrar una cuenta borre también estos modelos).
-Los modelos originales no se modifican.
+Los modelos originales no se modifican. test_results() devuelve las filas de test.csv para el panel.
 """
 
+import csv
 import hashlib
 import json
 
@@ -77,6 +78,15 @@ CATEGORY_CV_COLUMNS = ["data", "params", "accuracy", "accuracy_std", "macro_f1",
 TEST_COLUMNS = ["stage", "version", "test_set", "emails", "accuracy", "precision", "recall", "f1", "tn", "fp",
                 "fn", "tp", "macro_f1", *(f"f1_{c}" for c in LABELS), "confusion", "batch_100_seconds",
                 "single_email_seconds"]
+
+
+def test_results() -> list[dict]:
+    """Rows of the last retraining's test.csv (original, baseline and selected; Gmail and corpus test sets)."""
+    path = METRICS_DIR / "test.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def write_table(rows: list[dict], path, columns: list[str]) -> None:

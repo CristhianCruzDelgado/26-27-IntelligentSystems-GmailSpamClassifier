@@ -12,7 +12,7 @@ import pytest
 from googleapiclient.errors import HttpError
 
 from src.classification.apply import GMAIL_LABELS, apply, relabel
-from src.classification.classify import classify, classify_new, load_models
+from src.classification.classify import classify, classify_new, load_models, reclassify
 from src.classification.delete_account import account_files, delete_account
 from src.classification.label import pending_emails, save_label
 from src.classification.mailbox import LABELS, classified_emails, read_labels
@@ -62,6 +62,16 @@ def test_classification_is_incremental(models, write_emails):
     _, first = classify_new(models, account, EMAILS)
     done, second = classify_new(models, account, EMAILS)
     assert len(first) == 3 and second == [] and set(done) == {"m1", "m2", "m3"}
+
+
+def test_reclassify_redoes_every_result_and_keeps_manual_labels(models, write_emails):
+    account = write_emails()
+    classify_new(models, account, EMAILS, review_threshold=1.01)
+    save_label(account, "m1", "Finanzas")
+    rows = reclassify(models, account, review_threshold=0)
+    assert len(rows) == 3 and {r["status"] for r in rows} == {"auto"}
+    by_id = {e["id"]: e for e in classified_emails(account)}
+    assert len(by_id) == 3 and by_id["m1"]["status"] == "reviewed" and by_id["m1"]["class"] == "Finanzas"
 
 
 def test_manual_labels_override_the_prediction(models, write_emails):

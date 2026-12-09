@@ -2,7 +2,7 @@
 Clasificación de los correos descargados por el conector de Gmail en dos etapas.
 
 Uso: python -m src.classification.classify [--account <nombre> [--id <id>]] [--retrained] [--show]
-     [--review-threshold P]
+     [--review-threshold P] [--reclassify]
 Entrada: data/gmail/<cuenta>.jsonl de una cuenta (--account) o de todas las que haya, y los
 modelos bilingües de results/dataset/models/: el de spam y el de categoría (o los
 reentrenados de results/data/models/).
@@ -10,7 +10,8 @@ Proceso: une asunto y cuerpo, aplica la misma limpieza y vectorización que en e
 decide spam o ham y, si es ham, asigna Finanzas, Trabajo, Soporte u Otros. La confianza es la
 probabilidad estimada de la clase asignada; por debajo del umbral de revisión el correo queda
 pendiente (pending) y no se etiqueta en Gmail. Solo clasifica los correos que aún no tienen resultado
-(incremental). No modifica Gmail.
+(incremental); con --reclassify descarta antes los resultados de la cuenta y vuelve a clasificar todos
+sus correos (por ejemplo tras reentrenar), sin tocar las etiquetas manuales. No modifica Gmail.
 Salida: results/data/predictions/<cuenta>.jsonl, una línea por correo con id, classified_at (fecha),
 label (spam/ham), spam_probability, category, confidence, status (auto o pending) y model; sin asunto ni
 cuerpo. Con --id muestra ese correo; con --show
@@ -72,8 +73,16 @@ def classify_new(models: tuple, account: str, emails: list[dict],
     return done, rows
 
 
+def reclassify(models: tuple, account: str, review_threshold: float = REVIEW_THRESHOLD) -> list[dict]:
+    """Discards the account's results and classifies all its emails again; manual labels are kept."""
+    predictions_path(account).unlink(missing_ok=True)
+    return classify_new(models, account, read_jsonl(emails_path(account)), review_threshold)[1]
+
+
 def classify_account(models: tuple, account: str, message_id: str | None, show: bool = False,
-                     review_threshold: float = REVIEW_THRESHOLD) -> None:
+                     review_threshold: float = REVIEW_THRESHOLD, again: bool = False) -> None:
+    if again and not message_id:
+        predictions_path(account).unlink(missing_ok=True)
     emails = read_jsonl(emails_path(account))
     if message_id:
         emails = [e for e in emails if e["id"] == message_id]
@@ -104,6 +113,8 @@ def main() -> None:
                         help="print each email's class with its sender and subject (terminal only, not saved)")
     parser.add_argument("--review-threshold", type=float, default=REVIEW_THRESHOLD,
                         help=f"below this confidence an email stays pending review (default {REVIEW_THRESHOLD})")
+    parser.add_argument("--reclassify", action="store_true",
+                        help="discard the previous results and classify every email again (manual labels are kept)")
     args = parser.parse_args()
     if args.id and not args.account:
         parser.error("--id requires --account")
@@ -113,7 +124,7 @@ def main() -> None:
     if not names:
         raise SystemExit("No downloaded emails found in data/gmail/.")
     for account in names:
-        classify_account(models, account, args.id, args.show, args.review_threshold)
+        classify_account(models, account, args.id, args.show, args.review_threshold, args.reclassify)
 
 
 if __name__ == "__main__":
