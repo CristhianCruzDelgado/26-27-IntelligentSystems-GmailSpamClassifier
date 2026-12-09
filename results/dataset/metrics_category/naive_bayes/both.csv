@@ -1,0 +1,2 @@
+scenario,model,evaluation,params,accuracy,accuracy_std,macro_precision,macro_precision_std,macro_recall,macro_recall_std,macro_f1,macro_f1_std,f1_Finanzas,f1_Trabajo,f1_Soporte,f1_Otros,confusion,batch_100_seconds,single_email_seconds
+both,naive_bayes,cv,"{""variant"": ""multinomial"", ""alpha"": 0.1}",0.603423,0.048756,0.623462,0.056141,0.603265,0.049316,0.59606,0.047836,,,,,,,

@@ -224,7 +224,8 @@ __marimo__/
 
 # Gmail connector: OAuth client/token and downloaded emails (never commit)
 secrets/
-data/
-# Per-account classification results and the model retrained with real emails
-results/gmail/
-results/models/*_gmail.*
+/data/
+# Per-account classification results (message id and verdict of each email)
+results/data/predictions/
+# Names of the accounts used by retraining (local state for delete_account)
+results/data/models/retrain.json

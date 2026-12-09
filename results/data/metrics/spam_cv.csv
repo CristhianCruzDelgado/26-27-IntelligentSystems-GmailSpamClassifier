@@ -1,0 +1,6 @@
+data,params,threshold,precision,precision_std,recall,recall_std,f1,f1_std,corpus_val_precision,selected
+none (original),"{""C"": 100.0, ""class_weight"": null}",0.3,0.4589,0.0279,0.6471,0.0272,0.5367,0.0255,0.8333,False
+corpus+gmail (baseline),"{""C"": 100.0, ""class_weight"": null}",0.3,0.9026,0.0477,0.9198,0.0259,0.9105,0.0291,0.8378,True
+corpus+gmail,"{""C"": 1000.0, ""class_weight"": ""balanced""}",0.7,0.9559,0.0327,0.9059,0.0397,0.9301,0.0342,0.8788,False
+corpus+gmail_x3,"{""C"": 100.0, ""class_weight"": ""balanced""}",0.7,0.9627,0.0133,0.9059,0.0397,0.9332,0.0257,0.9286,False
+gmail,"{""C"": 1000.0, ""class_weight"": ""balanced""}",0.75,0.9629,0.0129,0.9093,0.0375,0.9351,0.0238,0.25,False

@@ -1,7 +1,8 @@
 # Gmail connector
 
-Downloads the emails (unread, or all received) of one or more Gmail accounts to local files. It never changes the
-mailbox (nothing is marked as read, labelled, sent or deleted). New to Google Cloud? Read
+Downloads the emails (unread, or all received) of one or more Gmail accounts to local files. Downloading
+never changes the mailbox (nothing is marked as read, labelled, sent or deleted); the only change the
+project makes is the optional *Mail sorter* label of `src.classification.apply`. New to Google Cloud? Read
 [GOOGLE_CLOUD.md](GOOGLE_CLOUD.md) first.
 
 ## Google Cloud setup (once)
@@ -84,7 +85,7 @@ runs locally.
 ## Scope
 
 Only `https://www.googleapis.com/auth/gmail.modify`. Per the Gmail API documentation it is the
-narrowest scope accepted by `messages.modify`, which is needed to apply labels and remove `UNREAD`
+narrowest scope accepted by `messages.modify`, which is needed to apply labels
 (`gmail.readonly` cannot modify, and `gmail.labels` only manages labels, not messages). It does not
 allow permanent deletion, but it would allow sending and trashing, so `client.py` is the only code
 that calls the API and exposes just `messages.list`, `messages.get`, `messages.modify`, `labels.list`

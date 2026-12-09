@@ -7,10 +7,10 @@ configuración TF-IDF del escenario y los algoritmos y rejillas de src/modeling/
 Proceso, por escenario: validación cruzada estratificada de 5 particiones sobre
 entrenamiento+validación de los 4 algoritmos (uno contra el resto por categoría). Se elige el de
 mejor F1 macro que usa como mucho la mitad del tiempo que deja libre la etapa de spam (de
-results/metrics/) en los objetivos de 100 correos en menos de 60 s y un correo en menos de 2 s;
+results/dataset/metrics/) en los objetivos de 100 correos en menos de 60 s y un correo en menos de 2 s;
 se entrena solo con entrenamiento y se evalúa una vez en prueba.
-Salida: results/metrics_category/<modelo>/<escenario>.csv y
-results/models/<escenario>_<modelo>_category.joblib. La etapa de spam (run.py) no cambia.
+Salida: results/dataset/metrics_category/<modelo>/<escenario>.csv y
+results/dataset/models/<escenario>_<modelo>_category.joblib. La etapa de spam (run.py) no cambia.
 """
 
 import csv
@@ -22,7 +22,7 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support
 from sklearn.multiclass import OneVsRestClassifier
 
-from src.shared.paths import MODELS_DIR, RESULTS_DIR
+from src.shared.paths import DATASET_RESULTS_DIR, MODELS_DIR
 from src.shared.text_cleaning import clean_text
 
 from .common import SCENARIOS, CategoryModel, cv_folds, fit_vectorizer, load_split
@@ -82,8 +82,8 @@ def cross_validate(algorithm, folds: list[tuple]) -> dict:
 
 
 def spam_stage_seconds(scenario: str) -> dict:
-    """Timings of the selected spam model, from its test row in results/metrics/."""
-    for path in (RESULTS_DIR / "metrics").glob(f"*/{scenario}.csv"):
+    """Timings of the selected spam model, from its test row in results/dataset/metrics/."""
+    for path in (DATASET_RESULTS_DIR / "metrics").glob(f"*/{scenario}.csv"):
         with path.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 if row["evaluation"] == "test":
@@ -122,7 +122,7 @@ def run_scenario(scenario: str) -> None:
         rows = [{**{c: row[c] for c in COLUMNS if c in row}, **common, "evaluation": "cv"}]
         if name == best:
             rows.append({**common, "evaluation": "test", **test_row})
-        write_csv(rows, RESULTS_DIR / "metrics_category" / name / f"{scenario}.csv", COLUMNS)
+        write_csv(rows, DATASET_RESULTS_DIR / "metrics_category" / name / f"{scenario}.csv", COLUMNS)
 
 
 def main() -> None:

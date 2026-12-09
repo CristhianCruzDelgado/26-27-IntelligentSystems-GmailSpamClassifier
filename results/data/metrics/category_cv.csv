@@ -1,0 +1,6 @@
+data,params,accuracy,accuracy_std,macro_f1,macro_f1_std,corpus_val_macro_f1,selected
+none (original),"{""C"": 10.0, ""class_weight"": null}",0.2,0.0344,0.2232,0.0323,0.7279,False
+corpus+gmail (baseline),"{""C"": 10.0, ""class_weight"": null}",0.9333,0.009,0.8862,0.0096,0.7121,False
+corpus+gmail,"{""C"": 10.0, ""class_weight"": ""balanced""}",0.9343,0.0062,0.8934,0.0138,0.6994,False
+corpus+gmail_x3,"{""C"": 10.0, ""class_weight"": ""balanced""}",0.9374,0.0077,0.8989,0.025,0.6926,True
+gmail,"{""C"": 1000.0, ""class_weight"": null}",0.9364,0.0146,0.8916,0.0411,0.182,False

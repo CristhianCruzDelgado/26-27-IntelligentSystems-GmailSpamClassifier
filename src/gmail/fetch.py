@@ -45,6 +45,25 @@ def positive_int(value: str) -> int:
     return n
 
 
+def fetch(account: str, everything: bool = False, limit: int | None = None, report=print) -> int:
+    """Downloads the new unread (or, with everything, received) emails of `account`; returns how many."""
+    output = emails_path(account)
+    client = GmailClient(get_credentials(account))
+    done = stored_ids(output)
+    listed = client.list_received_ids() if everything else client.list_unread_ids()
+    pending = sorted((i for i in listed if i not in done), key=download_order)
+    selected = pending[:limit]
+    report(f"{len(listed)} {'received' if everything else 'unread'} messages listed, {len(done)} already stored; "
+           f"downloading {len(selected)} of {len(pending)} new.")
+    GMAIL_DIR.mkdir(parents=True, exist_ok=True)
+    with output.open("a", encoding="utf-8") as f:
+        for n, message_id in enumerate(selected, 1):
+            f.write(json.dumps(normalize(client.get_message(message_id)), ensure_ascii=False) + "\n")
+            f.flush()
+            report(f"[{n}/{len(selected)}] {message_id}")
+    return len(selected)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download Gmail emails to data/gmail/<account>.jsonl.")
     parser.add_argument("--account", required=True, type=account_name,
@@ -54,22 +73,8 @@ def main() -> None:
     parser.add_argument("--limit", type=positive_int,
                         help="download at most this many new emails, a random sample (default: all new)")
     args = parser.parse_args()
-    output = emails_path(args.account)
-
-    client = GmailClient(get_credentials(args.account))
-    done = stored_ids(output)
-    listed = client.list_received_ids() if args.all else client.list_unread_ids()
-    pending = sorted((i for i in listed if i not in done), key=download_order)
-    selected = pending[:args.limit]
-    print(f"{len(listed)} {'received' if args.all else 'unread'} messages listed, {len(done)} already stored; "
-          f"downloading {len(selected)} of {len(pending)} new.")
-    GMAIL_DIR.mkdir(parents=True, exist_ok=True)
-    with output.open("a", encoding="utf-8") as f:
-        for n, message_id in enumerate(selected, 1):
-            f.write(json.dumps(normalize(client.get_message(message_id)), ensure_ascii=False) + "\n")
-            f.flush()
-            print(f"[{n}/{len(selected)}] {message_id}")
-    print(f"Saved to {output.relative_to(ROOT)}")
+    fetch(args.account, args.all, args.limit)
+    print(f"Saved to {emails_path(args.account).relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

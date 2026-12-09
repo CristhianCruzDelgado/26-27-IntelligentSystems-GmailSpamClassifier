@@ -1,2 +1,0 @@
-scenario,model,evaluation,params,accuracy,accuracy_std,macro_precision,macro_precision_std,macro_recall,macro_recall_std,macro_f1,macro_f1_std,f1_Finanzas,f1_Trabajo,f1_Soporte,f1_Otros,confusion,batch_100_seconds,single_email_seconds
-both,linear_svm,cv,"{""C"": 1.0, ""class_weight"": null}",0.717404,0.028289,0.718253,0.02952,0.717173,0.028448,0.71677,0.028143,,,,,,,

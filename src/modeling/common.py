@@ -103,8 +103,16 @@ class CategoryModel:
     def __init__(self, vectorizer, estimator, name: str, params: dict):
         self.vectorizer, self.estimator, self.name, self.params = vectorizer, estimator, name, params
 
+    def _features(self, texts):
+        return self.vectorizer.transform([clean_text(str(t)) for t in texts])
+
     def predict(self, texts) -> np.ndarray:
-        return self.estimator.predict(self.vectorizer.transform([clean_text(str(t)) for t in texts]))
+        return self.estimator.predict(self._features(texts))
+
+    def predict_proba(self, texts) -> tuple[np.ndarray, np.ndarray]:
+        """Category and its estimated probability. The most probable category is the one predict() gives."""
+        proba = self.estimator.predict_proba(self._features(texts))
+        return self.estimator.classes_[proba.argmax(axis=1)], proba.max(axis=1)
 
     def save(self, path) -> None:
         joblib.dump(self, path, compress=3)

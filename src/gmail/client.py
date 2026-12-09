@@ -52,9 +52,9 @@ class GmailClient:
                 return label["id"]
         return self._labels.create(userId="me", body={"name": name}).execute(num_retries=RETRIES)["id"]
 
-    def add_label(self, message_id: str, label_id: str) -> None:
-        """Adding a label the message already has leaves it unchanged."""
-        self._modify(message_id, {"addLabelIds": [label_id]})
+    def set_label(self, message_id: str, label_id: str, remove_ids: list[str]) -> None:
+        """Adds `label_id` and removes `remove_ids` in one call; repeating it leaves the message unchanged."""
+        self._modify(message_id, {"addLabelIds": [label_id], "removeLabelIds": remove_ids})
 
     def mark_read(self, message_id: str) -> None:
         self._modify(message_id, {"removeLabelIds": ["UNREAD"]})

@@ -6,7 +6,7 @@ Proceso, por escenario: validación cruzada estratificada de 5 particiones sobre
 entrenamiento+validación para todos los modelos registrados (hiperparámetros y umbral);
 el mejor se entrena solo con entrenamiento, se evalúa una vez en prueba y se cronometra
 con 100 correos sin preprocesar.
-Salida: results/metrics/<modelo>/<escenario>.csv y results/models/<escenario>_<modelo>.joblib.
+Salida: results/dataset/metrics/<modelo>/<escenario>.csv y results/dataset/models/<escenario>_<modelo>.joblib.
 """
 
 import csv
@@ -15,13 +15,13 @@ import time
 
 import pandas as pd
 
-from src.shared.paths import DATASET_DIR, RESULTS_DIR
+from src.shared.paths import DATASET_DIR, DATASET_RESULTS_DIR
 
 from .common import (METRICS, SCENARIOS, SEED, SpamModel, cross_validate,
                     cv_folds, evaluate, load_split, fit_vectorizer, select)
 from .models import MODELS
 
-RESULTS = RESULTS_DIR
+RESULTS = DATASET_RESULTS_DIR
 COLUMNS = ["scenario", "model", "evaluation", "params", "threshold",
            *(c for m in METRICS for c in (m, f"{m}_std")), "tn", "fp", "fn", "tp",
            "batch_100_seconds", "single_email_seconds"]

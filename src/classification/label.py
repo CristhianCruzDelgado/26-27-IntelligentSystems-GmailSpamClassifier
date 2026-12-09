@@ -31,6 +31,23 @@ def review_order(message_id: str) -> str:
     return hashlib.sha256(f"label-order:{message_id}".encode()).hexdigest()
 
 
+def pending_emails(account: str) -> list[dict]:
+    """Emails of `account` without a label, in review order."""
+    labelled = read_labels(account)
+    return sorted((e for e in read_jsonl(emails_path(account)) if e["id"] not in labelled),
+                  key=lambda e: review_order(e["id"]))
+
+
+def save_label(account: str, message_id: str, label: str) -> None:
+    path = labels_path(account)
+    new_file = not path.exists()
+    with path.open("a", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        if new_file:
+            writer.writerow(["id", "label"])
+        writer.writerow([message_id, label])
+
+
 def positive_int(value: str) -> int:
     n = int(value)
     if n < 1:
@@ -46,34 +63,25 @@ def main() -> None:
     args = parser.parse_args()
     account, limit = args.account, args.limit
 
-    labelled = read_labels(account)
-    pending = sorted((e for e in read_jsonl(emails_path(account)) if e["id"] not in labelled),
-                     key=lambda e: review_order(e["id"]))
+    pending = pending_emails(account)
     goal = len(pending) if limit is None else min(limit, len(pending))
-    print(f"{len(pending)} emails pending ({len(labelled)} already labelled); labelling up to {goal} now. "
+    print(f"{len(pending)} emails pending ({len(read_labels(account))} already labelled); labelling up to {goal} now. "
           f"Answers: {PROMPT}")
-    path = labels_path(account)
-    new_file = not path.exists()
-    with path.open("a", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
-        if new_file:
-            writer.writerow(["id", "label"])
-        done = 0
-        for email in pending:
-            if done == goal:
-                break
-            print(f"\n[{done + 1}/{goal}] From: {email['from']}\nSubject: {email['subject']}\n\n"
-                  f"{email['body'][:PREVIEW_CHARS]}")
-            answer = ""
-            while answer not in (*ANSWERS, "k", "q"):
-                answer = input(f"{'/'.join(ANSWERS)}/k/q> ").strip().lower()
-            if answer == "q":
-                break
-            if answer in ANSWERS:
-                writer.writerow([email["id"], ANSWERS[answer]])
-                f.flush()
-                done += 1
-    print(f"{done} labelled in this session; labels saved to {path.name}")
+    done = 0
+    for email in pending:
+        if done == goal:
+            break
+        print(f"\n[{done + 1}/{goal}] From: {email['from']}\nSubject: {email['subject']}\n\n"
+              f"{email['body'][:PREVIEW_CHARS]}")
+        answer = ""
+        while answer not in (*ANSWERS, "k", "q"):
+            answer = input(f"{'/'.join(ANSWERS)}/k/q> ").strip().lower()
+        if answer == "q":
+            break
+        if answer in ANSWERS:
+            save_label(account, email["id"], ANSWERS[answer])
+            done += 1
+    print(f"{done} labelled in this session; labels saved to {labels_path(account).name}")
 
 
 if __name__ == "__main__":

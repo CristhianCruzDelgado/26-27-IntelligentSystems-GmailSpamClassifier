@@ -1,0 +1,7 @@
+class,train,test,total,account_1,account_2
+Spam,286,70,356,14,342
+Finanzas,48,16,64,14,50
+Trabajo,408,109,517,490,27
+Soporte,117,31,148,75,73
+Otros,417,98,515,207,308
+Total,1276,324,1600,800,800
